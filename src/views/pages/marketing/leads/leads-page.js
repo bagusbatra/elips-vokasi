@@ -19,6 +19,7 @@ import {
 } from "../../../../services/marketing/lead-service.js";
 import { listBranches } from "../../../../services/organization/branch-service.js";
 import { listPrograms } from "../../../../services/academic/program-service.js";
+import { followUpModal } from "../follow-ups/follow-up-form.js";
 
 const STATUS_META = Object.fromEntries(
   LEAD_STATUSES.map((status) => [status.value, status])
@@ -47,9 +48,26 @@ function row(lead, canManage) {
       SOURCE_LABEL[lead.source] || "Lainnya"
     )}</span></td>
     <td>${badge(status.label, status.variant, true)}</td>
-    <td>${lead.nextFollowUpAt ? formatDate(lead.nextFollowUpAt) : "—"}</td>
+    <td>
+      ${lead.nextFollowUpAt ? formatDate(lead.nextFollowUpAt) : "—"}
+      ${
+        lead.followUpCount
+          ? `<small class="text-faint" style="display:block">${lead.followUpCount} riwayat</small>`
+          : ""
+      }
+    </td>
     <td>
       <div class="table-actions">
+        ${
+          canManage
+            ? iconButton({
+                iconName: "message",
+                label: `Catat follow-up untuk ${lead.name}`,
+                size: "sm",
+                attrs: `data-action="follow-up" data-entity="lead" data-id="${lead.id}"`,
+              })
+            : ""
+        }
         ${
           canManage
             ? iconButton({
@@ -268,5 +286,6 @@ export function renderLeadsPage({ user }) {
       "Simpan kontak calon siswa dan pantau posisinya di pipeline marketing.",
     fields,
     submitLabel: "Simpan Lead",
-  })}`;
+  })}
+  ${followUpModal({ leads })}`;
 }

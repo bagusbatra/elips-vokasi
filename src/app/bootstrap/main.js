@@ -27,6 +27,7 @@ import { renderActivityPage } from "../../views/pages/super-admin/audit-logs/aud
 import { renderProgramsPage } from "../../views/pages/akademik/programs/programs-page.js";
 import { renderAcademicYearsPage } from "../../views/pages/akademik/academic-year/academic-year-page.js";
 import { renderLeadsPage } from "../../views/pages/marketing/leads/leads-page.js";
+import { renderFollowUpsPage } from "../../views/pages/marketing/follow-ups/follow-ups-page.js";
 import { renderUiKitPage } from "../../views/pages/ui-kit/ui-kit-page.js";
 import { renderForbiddenPage } from "../../views/pages/errors/403/forbidden-page.js";
 import { renderNotFoundPage } from "../../views/pages/errors/404/not-found-page.js";
@@ -38,6 +39,8 @@ import { branchController } from "../../controllers/super-admin/branch-controlle
 import { programController } from "../../controllers/akademik/program-controller.js";
 import { academicYearController } from "../../controllers/akademik/academic-year-controller.js";
 import { leadController } from "../../controllers/marketing/lead-controller.js";
+import { followUpController } from "../../controllers/marketing/follow-up-controller.js";
+import { getLead } from "../../services/marketing/lead-service.js";
 
 const appEl = document.getElementById("app");
 const toastRoot = document.getElementById("toast-root");
@@ -105,6 +108,14 @@ const PAGES = {
     render: renderLeadsPage,
     controller: leadController,
   },
+  followups: {
+    permission: "followups.view",
+    navId: "followups",
+    title: "Follow-up Management",
+    breadcrumb: "Marketing / Follow-up",
+    render: renderFollowUpsPage,
+    controller: followUpController,
+  },
   "ui-kit": {
     permission: "settings.view",
     navId: "ui-kit",
@@ -121,6 +132,7 @@ const FORM_CONTROLLERS = {
   program: programController,
   "academic-year": academicYearController,
   lead: leadController,
+  "follow-up": followUpController,
   "role-permissions": roleController,
 };
 
@@ -130,6 +142,7 @@ const ENTITY_CONTROLLERS = {
   program: programController,
   "academic-year": academicYearController,
   lead: leadController,
+  "follow-up": followUpController,
   role: roleController,
 };
 
@@ -267,6 +280,32 @@ function openEntityModal(controller, id) {
   openOverlay(overlay);
 }
 
+function openFollowUpForLead(leadId) {
+  const lead = getLead(leadId);
+  const controller = ENTITY_CONTROLLERS["follow-up"];
+  if (!lead || !controller) return;
+
+  openEntityModal(controller, null);
+
+  const form = appEl.querySelector('form[data-form="follow-up"]');
+  if (!form) return;
+
+  const setValue = (name, value) => {
+    const input = form.querySelector(`[name="${name}"]`);
+    if (input && value) input.value = value;
+  };
+
+  setValue("leadId", lead.id);
+  setValue("contactedAt", new Date().toISOString().slice(0, 10));
+  setValue("statusAfter", lead.status);
+  setValue("nextFollowUpAt", lead.nextFollowUpAt);
+
+  const titleEl = form
+    .closest(".overlay")
+    ?.querySelector("[data-modal-title]");
+  if (titleEl) titleEl.textContent = `Catat Follow-up — ${lead.name}`;
+}
+
 /* Sidebar --------------------------------------------------------- */
 function syncSidebarState() {
   const layout = document.querySelector(".dashboard-layout");
@@ -384,6 +423,11 @@ async function applyAction(action, entity, id, element) {
   }
   if (action === "reset-demo") {
     await handleResetDemo();
+    return;
+  }
+
+  if (action === "follow-up" && entity === "lead") {
+    openFollowUpForLead(id);
     return;
   }
 
@@ -616,15 +660,19 @@ document.addEventListener("submit", async (event) => {
 function applyTableFilters() {
   const search = document.querySelector("[data-table-filter]");
   const status = document.querySelector("[data-table-status-filter]");
+  const channel = document.querySelector("[data-table-channel-filter]");
   const query = search?.value.trim().toLowerCase() || "";
   const statusValue = status?.value || "";
+  const channelValue = channel?.value || "";
 
   document.querySelectorAll("[data-row]").forEach((row) => {
     const matchesQuery =
       !query || row.textContent.toLowerCase().includes(query);
     const matchesStatus =
       !statusValue || row.getAttribute("data-status") === statusValue;
-    row.hidden = !(matchesQuery && matchesStatus);
+    const matchesChannel =
+      !channelValue || row.getAttribute("data-channel") === channelValue;
+    row.hidden = !(matchesQuery && matchesStatus && matchesChannel);
   });
 }
 
@@ -633,7 +681,12 @@ document.addEventListener("input", (event) => {
 });
 
 document.addEventListener("change", (event) => {
-  if (event.target.closest("[data-table-status-filter]")) applyTableFilters();
+  if (
+    event.target.closest("[data-table-status-filter]") ||
+    event.target.closest("[data-table-channel-filter]")
+  ) {
+    applyTableFilters();
+  }
 });
 
 document.addEventListener("keydown", (event) => {

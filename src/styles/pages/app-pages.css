@@ -358,6 +358,15 @@
 /* Confirm dialog -------------------------------------------------- */
 .modal--sm { width: min(400px, 100%); }
 
+/* Table cell notes ------------------------------------------------ */
+.cell-note {
+  max-width: 280px;
+  color: var(--text-soft);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  white-space: normal;
+}
+
 /* Responsive ------------------------------------------------------ */
 @media (max-width: 1080px) {
   .dashboard-grid { grid-template-columns: 1fr; }

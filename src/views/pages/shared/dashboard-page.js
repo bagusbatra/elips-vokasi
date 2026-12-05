@@ -70,6 +70,17 @@ function buildStats(user, data) {
     );
   }
 
+  if (hasPermission(user, "followups.view")) {
+    stats.push(
+      statCard({
+        label: "Follow-up",
+        value: data.counts.followUps,
+        iconName: "message",
+        helper: `${data.counts.overdueFollowUps} terlambat · ${data.counts.scheduledFollowUps} terjadwal`,
+      })
+    );
+  }
+
   if (stats.length < 4 && data.currentYear) {
     stats.push(
       statCard({

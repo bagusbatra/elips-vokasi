@@ -50,7 +50,7 @@ export const NAV_SECTIONS = [
     items: [
       { id: "leads", label: "Lead", icon: "users", route: "leads", permission: "leads.view" },
       { id: "pipeline", label: "Pipeline", icon: "chart", permission: "pipeline.view", soon: true },
-      { id: "followups", label: "Follow-up", icon: "message", permission: "followups.view", soon: true },
+      { id: "followups", label: "Follow-up", icon: "message", route: "followups", permission: "followups.view" },
       { id: "campaigns", label: "Kampanye", icon: "sparkles", permission: "campaigns.view", soon: true },
       { id: "registrations", label: "Pendaftaran", icon: "file-text", permission: "registrations.view", soon: true },
       { id: "referrals", label: "Referral", icon: "percent", permission: "referrals.view", soon: true },

@@ -406,6 +406,138 @@ const LEADS = [
   },
 ];
 
+const FOLLOW_UPS = [
+  {
+    id: "followup-alya-1",
+    leadId: "lead-alya",
+    contactedAt: "2026-01-04",
+    channel: "whatsapp",
+    statusAfter: "new",
+    nextFollowUpAt: "2026-01-08",
+    notes:
+      "Menanyakan jadwal kelas weekend dan estimasi biaya. Dijanjikan dikirim brosur.",
+    userId: "user-marketing",
+    createdAt: "2026-01-04T09:30:00.000Z",
+    updatedAt: "2026-01-04T09:30:00.000Z",
+  },
+  {
+    id: "followup-bagas-1",
+    leadId: "lead-bagas",
+    contactedAt: "2026-01-03",
+    channel: "whatsapp",
+    statusAfter: "contacted",
+    nextFollowUpAt: "2026-01-06",
+    notes:
+      "Kontak awal berhasil. Bagas minta rincian biaya dan opsi cicilan.",
+    userId: "user-marketing",
+    createdAt: "2026-01-03T10:35:00.000Z",
+    updatedAt: "2026-01-03T10:35:00.000Z",
+  },
+  {
+    id: "followup-bagas-2",
+    leadId: "lead-bagas",
+    contactedAt: "2026-01-04",
+    channel: "phone",
+    statusAfter: "contacted",
+    nextFollowUpAt: "2026-01-06",
+    notes:
+      "Menelepon untuk menjelaskan skema pembayaran. Masih mempertimbangkan jadwal kerja.",
+    userId: "user-marketing",
+    createdAt: "2026-01-04T08:15:00.000Z",
+    updatedAt: "2026-01-04T08:15:00.000Z",
+  },
+  {
+    id: "followup-citra-1",
+    leadId: "lead-citra",
+    contactedAt: "2026-01-03",
+    channel: "email",
+    statusAfter: "contacted",
+    nextFollowUpAt: "",
+    notes:
+      "Mengirim silabus data analytics dan mengonfirmasi minat konsultasi kurikulum.",
+    userId: "user-marketing",
+    createdAt: "2026-01-03T14:05:00.000Z",
+    updatedAt: "2026-01-03T14:05:00.000Z",
+  },
+  {
+    id: "followup-citra-2",
+    leadId: "lead-citra",
+    contactedAt: "2026-01-04",
+    channel: "meeting",
+    statusAfter: "follow_up",
+    nextFollowUpAt: "2026-01-07",
+    notes:
+      "Konsultasi tatap muka membahas kurikulum dan portofolio. Dijadwalkan konfirmasi pendaftaran.",
+    userId: "user-marketing",
+    createdAt: "2026-01-04T14:30:00.000Z",
+    updatedAt: "2026-01-04T14:30:00.000Z",
+  },
+  {
+    id: "followup-dimas-1",
+    leadId: "lead-dimas",
+    contactedAt: "2026-01-03",
+    channel: "whatsapp",
+    statusAfter: "registered",
+    nextFollowUpAt: "",
+    notes:
+      "Membantu pengisian formulir pendaftaran dan memastikan dokumen sudah lengkap.",
+    userId: "user-marketing",
+    createdAt: "2026-01-03T16:10:00.000Z",
+    updatedAt: "2026-01-03T16:10:00.000Z",
+  },
+  {
+    id: "followup-eka-1",
+    leadId: "lead-eka",
+    contactedAt: "2025-12-30",
+    channel: "whatsapp",
+    statusAfter: "contacted",
+    nextFollowUpAt: "",
+    notes: "Menjelaskan alur pendaftaran dan mengirim tautan formulir online.",
+    userId: "user-marketing",
+    createdAt: "2025-12-30T09:00:00.000Z",
+    updatedAt: "2025-12-30T09:00:00.000Z",
+  },
+  {
+    id: "followup-eka-2",
+    leadId: "lead-eka",
+    contactedAt: "2026-01-02",
+    channel: "meeting",
+    statusAfter: "enrolled",
+    nextFollowUpAt: "",
+    notes:
+      "Pertemuan akhir memastikan administrasi awal selesai dan siswa siap masuk kelas.",
+    userId: "user-marketing",
+    createdAt: "2026-01-02T10:45:00.000Z",
+    updatedAt: "2026-01-02T10:45:00.000Z",
+  },
+  {
+    id: "followup-gita-1",
+    leadId: "lead-gita",
+    contactedAt: "2026-01-05",
+    channel: "whatsapp",
+    statusAfter: "new",
+    nextFollowUpAt: "2026-01-09",
+    notes:
+      "Pesan masuk via WhatsApp, belum sempat membalas detail program data analytics.",
+    userId: "user-marketing",
+    createdAt: "2026-01-05T07:40:00.000Z",
+    updatedAt: "2026-01-05T07:40:00.000Z",
+  },
+  {
+    id: "followup-hendra-1",
+    leadId: "lead-hendra",
+    contactedAt: "2026-01-05",
+    channel: "email",
+    statusAfter: "contacted",
+    nextFollowUpAt: "2026-01-10",
+    notes:
+      "Mengirim brosur dan jadwal open house. Menunggu konfirmasi kehadiran.",
+    userId: "user-marketing",
+    createdAt: "2026-01-05T08:05:00.000Z",
+    updatedAt: "2026-01-05T08:05:00.000Z",
+  },
+];
+
 const ACADEMIC_YEARS = [
   {
     id: "ay-2025",
@@ -454,7 +586,7 @@ export function createSeedData() {
 
   return {
     meta: {
-      version: 2,
+      version: 3,
       seededAt: now.toISOString(),
       updatedAt: now.toISOString(),
     },
@@ -465,6 +597,7 @@ export function createSeedData() {
     programs: PROGRAMS,
     academicYears: ACADEMIC_YEARS,
     leads: LEADS,
+    followUps: FOLLOW_UPS,
     activityLogs: [
       {
         id: "log-seed",

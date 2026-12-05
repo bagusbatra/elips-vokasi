@@ -29,12 +29,17 @@ function decorate(db, lead) {
   const branch = db.branches.find((item) => item.id === lead.branchId);
   const program = db.programs.find((item) => item.id === lead.programId);
   const owner = db.users.find((item) => item.id === lead.ownerId);
+  const followUps = (db.followUps || [])
+    .filter((followUp) => followUp.leadId === lead.id)
+    .sort((a, b) => b.contactedAt.localeCompare(a.contactedAt));
 
   return {
     ...lead,
     branchName: branch?.name || "—",
     programName: program?.name || "Belum memilih program",
     ownerName: owner?.name || "—",
+    followUpCount: followUps.length,
+    lastFollowUpAt: followUps[0]?.contactedAt || "",
   };
 }
 

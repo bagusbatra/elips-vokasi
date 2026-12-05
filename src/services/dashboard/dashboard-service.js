@@ -5,6 +5,15 @@ import { listActivity } from "../notification/activity-service.js";
 export function getDashboardData(user) {
   const db = getDb();
   const currentYear = db.academicYears.find((year) => year.isCurrent) || null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const scheduledFollowUps = db.leads.filter(
+    (lead) =>
+      lead.nextFollowUpAt && !["enrolled", "lost"].includes(lead.status)
+  );
+  const overdueFollowUps = scheduledFollowUps.filter(
+    (lead) => new Date(lead.nextFollowUpAt).getTime() < today.getTime()
+  );
 
   return {
     counts: {
@@ -18,6 +27,9 @@ export function getDashboardData(user) {
       registeredLeads: db.leads.filter((lead) =>
         ["registered", "enrolled"].includes(lead.status)
       ).length,
+      followUps: (db.followUps || []).length,
+      scheduledFollowUps: scheduledFollowUps.length,
+      overdueFollowUps: overdueFollowUps.length,
     },
     currentYear,
     recentActivity: hasPermission(user, "activity.view")
