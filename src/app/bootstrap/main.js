@@ -26,6 +26,7 @@ import { renderBranchesPage } from "../../views/pages/super-admin/branches/branc
 import { renderActivityPage } from "../../views/pages/super-admin/audit-logs/audit-logs-page.js";
 import { renderProgramsPage } from "../../views/pages/akademik/programs/programs-page.js";
 import { renderAcademicYearsPage } from "../../views/pages/akademik/academic-year/academic-year-page.js";
+import { renderLeadsPage } from "../../views/pages/marketing/leads/leads-page.js";
 import { renderUiKitPage } from "../../views/pages/ui-kit/ui-kit-page.js";
 import { renderForbiddenPage } from "../../views/pages/errors/403/forbidden-page.js";
 import { renderNotFoundPage } from "../../views/pages/errors/404/not-found-page.js";
@@ -36,6 +37,7 @@ import { roleController } from "../../controllers/super-admin/role-controller.js
 import { branchController } from "../../controllers/super-admin/branch-controller.js";
 import { programController } from "../../controllers/akademik/program-controller.js";
 import { academicYearController } from "../../controllers/akademik/academic-year-controller.js";
+import { leadController } from "../../controllers/marketing/lead-controller.js";
 
 const appEl = document.getElementById("app");
 const toastRoot = document.getElementById("toast-root");
@@ -95,6 +97,14 @@ const PAGES = {
     render: renderAcademicYearsPage,
     controller: academicYearController,
   },
+  leads: {
+    permission: "leads.view",
+    navId: "leads",
+    title: "Lead Management",
+    breadcrumb: "Marketing / Lead",
+    render: renderLeadsPage,
+    controller: leadController,
+  },
   "ui-kit": {
     permission: "settings.view",
     navId: "ui-kit",
@@ -110,6 +120,7 @@ const FORM_CONTROLLERS = {
   branch: branchController,
   program: programController,
   "academic-year": academicYearController,
+  lead: leadController,
   "role-permissions": roleController,
 };
 
@@ -118,6 +129,7 @@ const ENTITY_CONTROLLERS = {
   branch: branchController,
   program: programController,
   "academic-year": academicYearController,
+  lead: leadController,
   role: roleController,
 };
 
@@ -601,13 +613,27 @@ document.addEventListener("submit", async (event) => {
   }
 });
 
-document.addEventListener("input", (event) => {
-  const input = event.target.closest("[data-table-filter]");
-  if (!input) return;
-  const value = input.value.trim().toLowerCase();
+function applyTableFilters() {
+  const search = document.querySelector("[data-table-filter]");
+  const status = document.querySelector("[data-table-status-filter]");
+  const query = search?.value.trim().toLowerCase() || "";
+  const statusValue = status?.value || "";
+
   document.querySelectorAll("[data-row]").forEach((row) => {
-    row.hidden = value ? !row.textContent.toLowerCase().includes(value) : false;
+    const matchesQuery =
+      !query || row.textContent.toLowerCase().includes(query);
+    const matchesStatus =
+      !statusValue || row.getAttribute("data-status") === statusValue;
+    row.hidden = !(matchesQuery && matchesStatus);
   });
+}
+
+document.addEventListener("input", (event) => {
+  if (event.target.closest("[data-table-filter]")) applyTableFilters();
+});
+
+document.addEventListener("change", (event) => {
+  if (event.target.closest("[data-table-status-filter]")) applyTableFilters();
 });
 
 document.addEventListener("keydown", (event) => {

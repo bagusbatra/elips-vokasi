@@ -48,7 +48,7 @@ export const NAV_SECTIONS = [
   {
     label: "Marketing",
     items: [
-      { id: "leads", label: "Lead", icon: "users", permission: "leads.view", soon: true },
+      { id: "leads", label: "Lead", icon: "users", route: "leads", permission: "leads.view" },
       { id: "pipeline", label: "Pipeline", icon: "chart", permission: "pipeline.view", soon: true },
       { id: "followups", label: "Follow-up", icon: "message", permission: "followups.view", soon: true },
       { id: "campaigns", label: "Kampanye", icon: "sparkles", permission: "campaigns.view", soon: true },

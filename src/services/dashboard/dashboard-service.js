@@ -13,6 +13,11 @@ export function getDashboardData(user) {
       branches: db.branches.length,
       programs: db.programs.length,
       academicYears: db.academicYears.length,
+      leads: db.leads.length,
+      newLeads: db.leads.filter((lead) => lead.status === "new").length,
+      registeredLeads: db.leads.filter((lead) =>
+        ["registered", "enrolled"].includes(lead.status)
+      ).length,
     },
     currentYear,
     recentActivity: hasPermission(user, "activity.view")

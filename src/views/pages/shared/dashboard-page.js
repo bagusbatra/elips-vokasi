@@ -59,6 +59,17 @@ function buildStats(user, data) {
     );
   }
 
+  if (hasPermission(user, "leads.view")) {
+    stats.push(
+      statCard({
+        label: "Lead Marketing",
+        value: data.counts.leads,
+        iconName: "users",
+        helper: `${data.counts.newLeads} baru · ${data.counts.registeredLeads} mendaftar`,
+      })
+    );
+  }
+
   if (stats.length < 4 && data.currentYear) {
     stats.push(
       statCard({
@@ -156,7 +167,7 @@ export function renderDashboardPage({ user, navigation }) {
     : "";
 
   return `${pageHeader({
-    eyebrow: "Phase 1 · Core System",
+    eyebrow: "Phase 2 · Marketing & Admission",
     title: `Selamat datang, ${escapeHtml(firstName)}`,
     description: `Anda masuk sebagai ${escapeHtml(
       roleNames
@@ -203,9 +214,9 @@ export function renderDashboardPage({ user, navigation }) {
 
     <section class="welcome-panel">
       <div class="welcome-panel__body">
-        <span class="badge badge--light">Phase 1 aktif</span>
-        <h2>Fondasi sistem sudah berjalan.</h2>
-        <p>Autentikasi, RBAC berbasis permission, multi-cabang, manajemen pengguna, program studi, dan tahun akademik kini tersimpan di localStorage. Modul operasional tiap divisi menyusul pada phase berikutnya.</p>
+        <span class="badge badge--light">Phase 2 aktif</span>
+        <h2>Pipeline marketing mulai berjalan.</h2>
+        <p>Fondasi autentikasi, RBAC, multi-cabang, dan master data tetap berjalan. Lead Management kini tersedia untuk mencatat calon siswa, memantau status pipeline, dan menjadwalkan follow-up sebelum masuk proses pendaftaran.</p>
       </div>
       <div class="welcome-panel__side">
         <div><span>Cabang</span><strong>${escapeHtml(
