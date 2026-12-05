@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Lembaga Kursus Nusantara Tech — Program Pendidikan Vokasi 1 Tahun dengan kurikulum berstandar perusahaan. Belajar langsung dari praktisi, siap kerja." />
+    <title>Nusantara Tech — Pendidikan Vokasi 1 Tahun</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <meta property="og:image" content="https://bolt.new/static/og_default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="header" id="header">
+      <div class="container header__inner">
+        <a href="#hero" class="logo" aria-label="Nusantara Tech">
+          <svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="var(--primary-600)" />
+            <path d="M9 22V10l7 7 7-7v12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="logo__text">Nusantara<em>Tech</em></span>
+        </a>
+        <nav class="nav" id="nav" aria-label="Navigasi utama">
+          <a href="#program" class="nav__link">Program</a>
+          <a href="#keunggulan" class="nav__link">Keunggulan</a>
+          <a href="#kurikulum" class="nav__link">Kurikulum</a>
+          <a href="#alur" class="nav__link">Alur Belajar</a>
+          <a href="#testimoni" class="nav__link">Testimoni</a>
+          <a href="#faq" class="nav__link">FAQ</a>
+        </nav>
+        <div class="header__actions">
+          <a href="#daftar" class="btn btn--primary btn--sm">Daftar Sekarang</a>
+          <button class="hamburger" id="hamburger" aria-label="Buka menu" aria-expanded="false" aria-controls="nav">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero" id="hero">
+        <div class="hero__bg" aria-hidden="true">
+          <div class="hero__blob hero__blob--1"></div>
+          <div class="hero__blob hero__blob--2"></div>
+          <div class="hero__grid"></div>
+        </div>
+        <div class="container hero__inner">
+          <div class="hero__content">
+            <span class="badge reveal">
+              <span class="badge__dot"></span> Batch Maret 2026 — Pendaftaran Dibuka
+            </span>
+            <h1 class="hero__title reveal">
+              Vokasi 1 Tahun,<br />
+              <span class="text-gradient">Siap Kerja</span> Berstandar Perusahaan.
+            </h1>
+            <p class="hero__lead reveal">
+              Program pendidikan vokasi intensif 12 bulan dengan kurikulum yang dirancang
+              bersama industri. 70% praktik, 30% teori, magang di perusahaan mitra,
+              dan jaminan penyaluran kerja.
+            </p>
+            <div class="hero__cta reveal">
+              <a href="#daftar" class="btn btn--primary btn--lg">Daftar Sekarang</a>
+              <a href="#program" class="btn btn--ghost btn--lg">
+                Lihat Program
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+            <dl class="hero__stats reveal">
+              <div class="stat">
+                <dt>92%</dt>
+                <dd>Lulusan terserap kerja</dd>
+              </div>
+              <div class="stat">
+                <dt>48+</dt>
+                <dd>Perusahaan mitra</dd>
+              </div>
+              <div class="stat">
+                <dt>12</dt>
+                <dd>Bulan program intensif</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="hero__visual reveal">
+            <div class="hero__card">
+              <img
+                src="https://images.pexels.com/photos/3184292/pexels-photo-3184292.jpeg?auto=compress&cs=tinysrgb&w=900"
+                alt="Peserta pelatihan vokasi berkolaborasi dalam proyek"
+                loading="eager"
+                width="720" height="540"
+              />
+              <div class="hero__float hero__float--1">
+                <span class="hero__float-icon">✓</span>
+                <div>
+                  <strong>Sertifikasi BNSP</strong>
+                  <small>Diakui industri</small>
+                </div>
+              </div>
+              <div class="hero__float hero__float--2">
+                <span class="hero__float-icon">★</span>
+                <div>
+                  <strong>70% Praktik</strong>
+                  <small>Project-based learning</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Marquee mitra -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__track">
+          <span>PT Teknologi Nusantara</span><span>Bank Digital</span><span>StartupKu</span><span>PT Solusi Data</span><span>Manufaktur Plus</span><span>Logistik Cepat</span>
+          <span>PT Teknologi Nusantara</span><span>Bank Digital</span><span>StartupKu</span><span>PT Solusi Data</span><span>Manufaktur Plus</span><span>Logistik Cepat</span>
+        </div>
+      </div>
+
+      <!-- Program -->
+      <section class="section" id="program">
+        <div class="container">
+          <div class="section__head reveal">
+            <span class="eyebrow">Program Vokasi 1 Tahun</span>
+            <h2>Pilih Jalur Keahlianmu</h2>
+            <p>Empat program unggulan dengan kurikulum berstandar perusahaan dan sertifikat resmi.</p>
+          </div>
+          <div class="cards grid-4">
+            <article class="card reveal">
+              <div class="card__icon" data-icon="code"></div>
+              <h3>Software Engineering</h3>
+              <p>Full-stack web development dengan standar rekayasa perangkat lunak industri.</p>
+              <ul class="card__meta">
+                <li>12 bulan</li>
+                <li>Offline / Hybrid</li>
+              </ul>
+            </article>
+            <article class="card reveal">
+              <div class="card__icon" data-icon="chart"></div>
+              <h3>Data &amp; Digital Analytics</h3>
+              <p>Olah data, visualisasi, dan pengambilan keputusan berbasis data bisnis.</p>
+              <ul class="card__meta">
+                <li>12 bulan</li>
+                <li>Offline / Hybrid</li>
+              </ul>
+            </article>
+            <article class="card reveal">
+              <div class="card__icon" data-icon="cloud"></div>
+              <h3>Cloud &amp; Network Engineer</h3>
+              <p>Infrastruktur jaringan, administrasi server, dan layanan cloud modern.</p>
+              <ul class="card__meta">
+                <li>12 bulan</li>
+                <li>Offline</li>
+              </ul>
+            </article>
+            <article class="card reveal">
+              <div class="card__icon" data-icon="design"></div>
+              <h3>Digital Marketing</h3>
+              <p>Strategi pemasaran digital, konten, dan performa iklan berstandar agensi.</p>
+              <ul class="card__meta">
+                <li>12 bulan</li>
+                <li>Hybrid</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Keunggulan -->
+      <section class="section section--tint" id="keunggulan">
+        <div class="container">
+          <div class="section__head reveal">
+            <span class="eyebrow">Kenapa Kami</span>
+            <h2>Kurikulum Berstandar Perusahaan</h2>
+            <p>Materi disusun dan diverifikasi bersama para perusahaan mitra.</p>
+          </div>
+          <div class="features">
+            <div class="feature reveal">
+              <span class="feature__num">01</span>
+              <h3>Disusun Bersama Industri</h3>
+              <p>Silabus dan modul divalidasi oleh praktisi senior dari 48+ perusahaan mitra, diperbarui tiap semester.</p>
+            </div>
+            <div class="feature reveal">
+              <span class="feature__num">02</span>
+              <h3>70% Praktik Langsung</h3>
+              <p>Belajar lewat proyek nyata dengan standar kerja perusahaan: sprint, code review, dan presentasi klien.</p>
+            </div>
+            <div class="feature reveal">
+              <span class="feature__num">03</span>
+              <h3>Magang &amp; Penyaluran Kerja</h3>
+              <p>3 bulan magang terstruktur di perusahaan mitra dengan peluang pengangkatan penuh (full-time).</p>
+            </div>
+            <div class="feature reveal">
+              <span class="feature__num">04</span>
+              <h3>Mentor Praktisi Aktif</h3>
+              <p>Rasio 1 mentor : 10 peserta. Semua mentor bekerja aktif di industri dan membimbing portfolio.</p>
+            </div>
+            <div class="feature reveal">
+              <span class="feature__num">05</span>
+              <h3>Sertifikasi Resmi</h3>
+              <p>Sertifikat lembaga terakreditasi plus skema sertifikasi BNSP yang diakui perusahaan.</p>
+            </div>
+            <div class="feature reveal">
+              <span class="feature__num">06</span>
+              <h3>Soft Skills &amp; Karier</h3>
+              <p>Kelas persiapan kerja: CV, interview, workplace communication, dan profesionalisme.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kurikulum -->
+      <section class="section" id="kurikulum">
+        <div class="container">
+          <div class="section__head reveal">
+            <span class="eyebrow">Kurikulum 12 Bulan</span>
+            <h2>Rencana Belajar Semester demi Semester</h2>
+            <p>Struktur jelas dari fondasi hingga magang. Klik tiap fase untuk melihat detail.</p>
+          </div>
+          <div class="accordion" id="kurikulum-acc">
+            <div class="acc reveal">
+              <button class="acc__head" aria-expanded="false">
+                <span class="acc__term">Semester 1 · Bulan 1–5</span>
+                <span class="acc__title">Fondasi Keahlian</span>
+                <span class="acc__chev" aria-hidden="true"></span>
+              </button>
+              <div class="acc__body">
+                <ul>
+                  <li>Pengenalan profesi &amp; standar kerja industri</li>
+                  <li>Fondasi teknis: logika, dasar pemrograman / analitik / jaringan</li>
+                  <li>Tools kerja perusahaan (Git, kolaborasi, dokumentasi)</li>
+                  <li>Proyek mini individu + asesmen tengah semester</li>
+                </ul>
+              </div>
+            </div>
+            <div class="acc reveal">
+              <button class="acc__head" aria-expanded="false">
+                <span class="acc__term">Semester 2 · Bulan 6–9</span>
+                <span class="acc__title">Keahlian Lanjutan &amp; Proyek Nyata</span>
+                <span class="acc__chev" aria-hidden="true"></span>
+              </button>
+              <div class="acc__body">
+                <ul>
+                  <li>Materi lanjutan sesuai konsentrasi keahlian</li>
+                  <li>Simulasi kerja: sprint, code review, standar kualitas</li>
+                  <li>Proyek kelompok dari studi kasus perusahaan mitra</li>
+                  <li>Persiapan &amp; ujian sertifikasi BNSP</li>
+                </ul>
+              </div>
+            </div>
+            <div class="acc reveal">
+              <button class="acc__head" aria-expanded="false">
+                <span class="acc__term">Bulan 10–12</span>
+                <span class="acc__title">Magang Industri &amp; Penyaluran</span>
+                <span class="acc__chev" aria-hidden="true"></span>
+              </button>
+              <div class="acc__body">
+                <ul>
+                  <li>Magang 3 bulan di perusahaan mitra</li>
+                  <li>Pembimbingan mentor industri &amp; dosen pembimbing</li>
+                  <li>Ujian akhir: presentasi portofolio &amp; laporan</li>
+                  <li>Job fair, connecting interview, penyaluran kerja</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Alur pendaftaran -->
+      <section class="section section--tint" id="alur">
+        <div class="container">
+          <div class="section__head reveal">
+            <span class="eyebrow">Cara Mendaftar</span>
+            <h2>Alur Pendaftaran &amp; Seleksi</h2>
+            <p>Empat langkah sederhana sampai resmi menjadi peserta.</p>
+          </div>
+          <ol class="steps">
+            <li class="step reveal">
+              <span class="step__num">1</span>
+              <h3>Isi Formulir</h3>
+              <p>Lengkapi data diri dan pilih program keahlian pada formulir pendaftaran.</p>
+            </li>
+            <li class="step reveal">
+              <span class="step__num">2</span>
+              <h3>Tes Seleksi</h3>
+              <p>Tes minat bakat dan wawancara singkat, bisa dilakukan online.</p>
+            </li>
+            <li class="step reveal">
+              <span class="step__num">3</span>
+              <h3>Pengumuman</h3>
+              <p>Hasil seleksi diumumkan maksimal 7 hari kerja melalui email dan WhatsApp.</p>
+            </li>
+            <li class="step reveal">
+              <span class="step__num">4</span>
+              <h3>Orientasi</h3>
+              <p>Daftar ulang dan ikuti masa orientasi bersama angkatan baru.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Testimoni -->
+      <section class="section" id="testimoni">
+        <div class="container">
+          <div class="section__head reveal">
+            <span class="eyebrow">Kata Mereka</span>
+            <h2>Cerita Para Alumni</h2>
+          </div>
+          <div class="testimonials grid-3">
+            <figure class="tcard reveal">
+              <blockquote>"Kurikulumnya persis cara kerja di perusahaan. Pas magang, saya langsung nyambung sama ritme tim."</blockquote>
+              <figcaption>
+                <span class="tcard__ava">RA</span>
+                <div><strong>Rizky Ananda</strong><small>Alumni SE 2024 · Sekarang Software Engineer</small></div>
+              </figcaption>
+            </figure>
+            <figure class="tcard reveal">
+              <blockquote>"Mentornya praktisi sungguhan, jadi materi dan tipsnya up to date dengan kebutuhan industri."</blockquote>
+              <figcaption>
+                <span class="tcard__ava">DS</span>
+                <div><strong>Dewi Sartika</strong><small>Alumni DA 2023 · Sekarang Data Analyst</small></div>
+              </figcaption>
+            </figure>
+            <figure class="tcard reveal">
+              <blockquote>"Dari sini saya dapat magang, lalu diap jadi karyawan tetap sebelum lulus. Sangat worth it."</blockquote>
+              <figcaption>
+                <span class="tcard__ava">BP</span>
+                <div><strong>Bagus Prakoso</strong><small>Alumni Cloud 2024 · Sekarang DevOps Engineer</small></div>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA / Daftar -->
+      <section class="section section--cta" id="daftar">
+        <div class="container cta__inner">
+          <div class="cta__copy reveal">
+            <span class="eyebrow eyebrow--light">Batch Maret 2026</span>
+            <h2>Kuota Terbatas per Program</h2>
+            <p>Isi formulir di samping, tim kami akan menghubungi Anda untuk jadwal tes seleksi. Pendaftaran ditutup 28 Februari 2026.</p>
+            <ul class="cta__points">
+              <li>Beasiswa tersedia untuk peringkat 1–3 seleksi</li>
+              <li>Pilihan pembayaran cicilan tanpa bunga</li>
+            </ul>
+          </div>
+          <form class="cta__form reveal" id="form-daftar" novalidate>
+            <div class="field">
+              <label for="nama">Nama Lengkap</label>
+              <input id="nama" name="nama" type="text" placeholder="Nama Anda" required autocomplete="name" />
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" placeholder="nama@email.com" required autocomplete="email" />
+            </div>
+            <div class="field">
+              <label for="telepon">No. WhatsApp</label>
+              <input id="telepon" name="telepon" type="tel" placeholder="08xxxxxxxxxx" required autocomplete="tel" inputmode="tel" pattern="[0-9+ -]{8,17}" />
+            </div>
+            <div class="field">
+              <label for="program">Pilih Program</label>
+              <select id="program" name="program" required>
+                <option value="" disabled selected>Pilih program keahlian</option>
+                <option value="se">Software Engineering</option>
+                <option value="da">Data &amp; Digital Analytics</option>
+                <option value="cn">Cloud &amp; Network Engineer</option>
+                <option value="dm">Digital Marketing</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn--dark btn--lg btn--block">Kirim Pendaftaran</button>
+            <p class="form__note" id="form-note" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="section" id="faq">
+        <div class="container container--narrow">
+          <div class="section__head reveal">
+            <span class="eyebrow">Pertanyaan Umum</span>
+            <h2>Sering Ditanyakan</h2>
+          </div>
+          <div class="accordion" id="faq-acc">
+            <div class="acc reveal">
+              <button class="acc__head" aria-expanded="false">
+                <span class="acc__title">Apa syarat mendaftar program vokasi 1 tahun ini?</span>
+                <span class="acc__chev" aria-hidden="true"></span>
+              </button>
+              <div class="acc__body">
+                <p>Minimal lulusan SMA/SMK sederajat, usia 17–30 tahun, dan bersedia mengikuti program penuh 12 bulan. Tidak wajib punya latar belakang IT — semua mulai dari fondasi.</p>
+              </div>
+            </div>
+            <div class="acc reveal">
+              <button class="acc__head" aria-expanded="false">
+                <span class="acc__title">Apakah ada biaya pendidikan?</span>
+                <span class="acc__chev" aria-hidden="true"></span>
+              </button>
+              <div class="acc__body">
+                <p>Ada. Tersedia skema pembayaran penuh, cicilan 3 tahap tanpa bunga, dan beasiswa penuh/sebagian bagi peserta seleksi terbaik serta mereka yang memenuhi syarat ekonomi.</p>
+              </div>
+            </div>
+            <div class="acc reveal">
+              <button class="acc__head" aria-expanded="false">
+                <span class="acc__title">Benarkah lulusan langsung disalurkan kerja?</span>
+                <span class="acc__chev" aria-hidden="true"></span>
+              </button>
+              <div class="acc__body">
+                <p>92% lulusan kami terserap kerja dalam 6 bulan setelah lulus, sebagian besar di perusahaan mitra tempat mereka magang. Kami membantu hingga diterima kerja melalui program connecting interview.</p>
+              </div>
+            </div>
+            <div class="acc reveal">
+              <button class="acc__head" aria-expanded="false">
+                <span class="acc__title">Kelasnya offline atau online?</span>
+                <span class="acc__chev" aria-hidden="true"></span>
+              </button>
+              <div class="acc__body">
+                <p>Mayoritas offline di kampus agar maksimal praktik dan mentoring. Program tertentu menyediakan skema hybrid — praktik tatap muka tiap pekan, teori dapat diikuti daring.</p>
+              </div>
+            </div>
+            <div class="acc reveal">
+              <button class="acc__head" aria-expanded="false">
+                <span class="acc__title">Sertifikat apa yang didapat saat lulus?</span>
+                <span class="acc__chev" aria-hidden="true"></span>
+              </button>
+              <div class="acc__body">
+                <p>Sertifikat program vokasi dari lembaga terakreditasi dan sertifikat kompetensi skema BNSP, plus portofolio proyek nyata yang menjadi bekal utama saat melamar kerja.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container footer__inner">
+        <div class="footer__brand">
+          <a href="#hero" class="logo logo--light" aria-label="Nusantara Tech">
+            <svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect width="32" height="32" rx="9" fill="var(--primary-500)" />
+              <path d="M9 22V10l7 7 7-7v12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="logo__text">Nusantara<em>Tech</em></span>
+          </a>
+          <p>Lembaga kursus dan pelatihan vokasi berstandar perusahaan. Menyiapkan talenta muda siap kerja sejak 2018.</p>
+        </div>
+        <div class="footer__col">
+          <h4>Program</h4>
+          <a href="#program">Software Engineering</a>
+          <a href="#program">Data &amp; Digital Analytics</a>
+          <a href="#program">Cloud &amp; Network</a>
+          <a href="#program">Digital Marketing</a>
+        </div>
+        <div class="footer__col">
+          <h4>Informasi</h4>
+          <a href="#kurikulum">Kurikulum</a>
+          <a href="#alur">Alur Pendaftaran</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div class="footer__col">
+          <h4>Kontak</h4>
+          <a href="tel:+622112345678">(021) 1234-5678</a>
+          <a href="mailto:halo@nusantaratech.id">halo@nusantaratech.id</a>
+          <span>Jl. Vokasi No. 12, Jakarta</span>
+        </div>
+      </div>
+      <div class="container footer__bottom">
+        <small>© 2026 Nusantara Tech. Seluruh hak cipta.</small>
+      </div>
+    </footer>
+
+    <button class="to-top" id="toTop" aria-label="Kembali ke atas">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 16V4m-5 5 5-5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
