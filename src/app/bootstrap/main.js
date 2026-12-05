@@ -1,0 +1,626 @@
+import "../../styles/main.css";
+
+import { ensureSeeded, resetDb } from "../../core/database/database.js";
+import { getCurrentUser, logout } from "../../services/auth/auth-service.js";
+import { hasPermission } from "../../core/rbac/rbac.js";
+import {
+  getCurrentPath,
+  navigate,
+  onRouteChange,
+} from "../../core/router/router.js";
+import { buildNavigation } from "../../config/navigation.js";
+import { icon } from "../../views/components/common/icons.js";
+import { escapeHtml } from "../../views/components/common/ui.js";
+import {
+  populateForm,
+  resetForm,
+  showFormError,
+} from "../../views/components/forms/form-controls.js";
+import { renderDashboardLayout } from "../../views/layouts/dashboard-layout.js";
+import { renderAuthLayout } from "../../views/layouts/auth-layout.js";
+import { renderLoginPage } from "../../views/pages/auth/login/login-page.js";
+import { renderDashboardPage } from "../../views/pages/shared/dashboard-page.js";
+import { renderUsersPage } from "../../views/pages/super-admin/users/users-page.js";
+import { renderRolesPage } from "../../views/pages/super-admin/roles/roles-page.js";
+import { renderBranchesPage } from "../../views/pages/super-admin/branches/branches-page.js";
+import { renderActivityPage } from "../../views/pages/super-admin/audit-logs/audit-logs-page.js";
+import { renderProgramsPage } from "../../views/pages/akademik/programs/programs-page.js";
+import { renderAcademicYearsPage } from "../../views/pages/akademik/academic-year/academic-year-page.js";
+import { renderUiKitPage } from "../../views/pages/ui-kit/ui-kit-page.js";
+import { renderForbiddenPage } from "../../views/pages/errors/403/forbidden-page.js";
+import { renderNotFoundPage } from "../../views/pages/errors/404/not-found-page.js";
+
+import { loginController } from "../../controllers/auth/login-controller.js";
+import { userController } from "../../controllers/super-admin/user-controller.js";
+import { roleController } from "../../controllers/super-admin/role-controller.js";
+import { branchController } from "../../controllers/super-admin/branch-controller.js";
+import { programController } from "../../controllers/akademik/program-controller.js";
+import { academicYearController } from "../../controllers/akademik/academic-year-controller.js";
+
+const appEl = document.getElementById("app");
+const toastRoot = document.getElementById("toast-root");
+
+const PAGES = {
+  dashboard: {
+    permission: "dashboard.view",
+    navId: "dashboard",
+    title: "Dashboard",
+    breadcrumb: "Workspace / Dashboard",
+    render: renderDashboardPage,
+  },
+  users: {
+    permission: "users.view",
+    navId: "users",
+    title: "Manajemen Pengguna",
+    breadcrumb: "Sistem / Pengguna",
+    render: renderUsersPage,
+    controller: userController,
+  },
+  roles: {
+    permission: "roles.view",
+    navId: "roles",
+    title: "Role & Permission",
+    breadcrumb: "Sistem / Role & Permission",
+    render: renderRolesPage,
+    controller: roleController,
+  },
+  branches: {
+    permission: "branches.view",
+    navId: "branches",
+    title: "Manajemen Cabang",
+    breadcrumb: "Sistem / Cabang",
+    render: renderBranchesPage,
+    controller: branchController,
+  },
+  activity: {
+    permission: "activity.view",
+    navId: "activity",
+    title: "Activity Log",
+    breadcrumb: "Sistem / Activity Log",
+    render: renderActivityPage,
+  },
+  programs: {
+    permission: "programs.view",
+    navId: "programs",
+    title: "Program Studi",
+    breadcrumb: "Akademik / Program Studi",
+    render: renderProgramsPage,
+    controller: programController,
+  },
+  "academic-years": {
+    permission: "academic-years.view",
+    navId: "academic-years",
+    title: "Tahun Akademik",
+    breadcrumb: "Akademik / Tahun Akademik",
+    render: renderAcademicYearsPage,
+    controller: academicYearController,
+  },
+  "ui-kit": {
+    permission: "settings.view",
+    navId: "ui-kit",
+    title: "UI Kit & Design System",
+    breadcrumb: "Sistem / UI Kit",
+    render: () => renderUiKitPage(),
+  },
+};
+
+const FORM_CONTROLLERS = {
+  login: loginController,
+  user: userController,
+  branch: branchController,
+  program: programController,
+  "academic-year": academicYearController,
+  "role-permissions": roleController,
+};
+
+const ENTITY_CONTROLLERS = {
+  user: userController,
+  branch: branchController,
+  program: programController,
+  "academic-year": academicYearController,
+  role: roleController,
+};
+
+const state = {
+  loginError: "",
+  loginEmail: "",
+};
+
+let currentContext = { user: null, navigation: [], routeId: null };
+
+/* Overlays & toast ------------------------------------------------ */
+function closeAllOverlays() {
+  document.querySelectorAll(".overlay.is-open").forEach((overlay) => {
+    overlay.classList.remove("is-open");
+    overlay.setAttribute("hidden", "");
+  });
+  document.body.classList.remove("has-overlay");
+}
+
+function openOverlay(overlayOrId) {
+  const overlay =
+    typeof overlayOrId === "string"
+      ? document.getElementById(overlayOrId)
+      : overlayOrId;
+  if (!overlay) return null;
+
+  overlay.removeAttribute("hidden");
+  void overlay.offsetWidth;
+  overlay.classList.add("is-open");
+  document.body.classList.add("has-overlay");
+
+  const focusable = overlay.querySelector(
+    "input:not([type=hidden]), select, textarea, button:not(.overlay__backdrop)"
+  );
+  if (focusable) focusable.focus({ preventScroll: true });
+  return overlay;
+}
+
+let toastTimer = null;
+function showToast(message, variant = "success") {
+  if (!toastRoot || !message) return;
+  const icons = { success: "check-circle", danger: "alert-circle", info: "info" };
+  toastRoot.innerHTML = `<div class="toast toast--${variant}">
+    <span class="toast__icon">${icon(icons[variant] || icons.info, { size: 17 })}</span>
+    <span>${escapeHtml(message)}</span>
+  </div>`;
+
+  const toast = toastRoot.firstElementChild;
+  requestAnimationFrame(() => toast.classList.add("is-visible"));
+
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("is-visible");
+    setTimeout(() => {
+      if (toastRoot.firstElementChild === toast) toastRoot.innerHTML = "";
+    }, 260);
+  }, 3200);
+}
+
+function confirmDialog({
+  title,
+  message,
+  confirmLabel = "Hapus",
+  variant = "danger",
+} = {}) {
+  return new Promise((resolve) => {
+    const overlay = document.createElement("div");
+    overlay.className = "overlay is-open";
+    overlay.setAttribute("data-confirm", "");
+    overlay.innerHTML = `<button class="overlay__backdrop" type="button" data-confirm-cancel aria-label="Batal"></button>
+      <div class="modal modal--sm" role="alertdialog" aria-modal="true">
+        <div class="modal__header"><h2 class="modal__title">${escapeHtml(title)}</h2></div>
+        <div class="modal__body"><p class="text-soft text-sm">${escapeHtml(message)}</p></div>
+        <div class="modal__footer">
+          <button class="btn btn--secondary" type="button" data-confirm-cancel>Batal</button>
+          <button class="btn btn--${variant}" type="button" data-confirm-ok>${escapeHtml(confirmLabel)}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    document.body.classList.add("has-overlay");
+
+    const finish = (value) => {
+      overlay.remove();
+      if (!document.querySelector(".overlay.is-open")) {
+        document.body.classList.remove("has-overlay");
+      }
+      resolve(value);
+    };
+
+    overlay.querySelectorAll("[data-confirm-cancel]").forEach((el) => {
+      el.addEventListener("click", () => finish(false));
+    });
+    overlay.querySelector("[data-confirm-ok]").addEventListener("click", () => {
+      finish(true);
+    });
+
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        document.removeEventListener("keydown", onKey);
+        finish(false);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+  });
+}
+
+function openEntityModal(controller, id) {
+  const form = appEl.querySelector(`form[data-form="${controller.form}"]`);
+  if (!form) return;
+  const overlay = form.closest(".overlay");
+  if (!overlay) return;
+
+  const titleEl = overlay.querySelector("[data-modal-title]");
+  const idInput = form.querySelector('[name="id"]');
+
+  if (id) {
+    const entity = controller.getEntity(id);
+    if (!entity) {
+      showToast("Data tidak ditemukan.", "danger");
+      return;
+    }
+    resetForm(form);
+    populateForm(form, entity);
+    if (idInput) idInput.value = id;
+    if (titleEl) {
+      titleEl.textContent =
+        controller.editTitle?.(entity) || `Edit ${controller.singular}`;
+    }
+  } else {
+    resetForm(form);
+    if (idInput) idInput.value = "";
+    if (titleEl) titleEl.textContent = `Tambah ${controller.singular}`;
+  }
+
+  openOverlay(overlay);
+}
+
+/* Sidebar --------------------------------------------------------- */
+function syncSidebarState() {
+  const layout = document.querySelector(".dashboard-layout");
+  if (!layout) return;
+  const isOpen = layout.classList.contains("is-sidebar-open");
+  document.querySelectorAll("[data-sidebar-toggle]").forEach((el) => {
+    el.setAttribute("aria-expanded", String(isOpen));
+  });
+}
+
+function toggleSidebar(force) {
+  const layout = document.querySelector(".dashboard-layout");
+  if (!layout) return;
+  const next =
+    typeof force === "boolean"
+      ? force
+      : !layout.classList.contains("is-sidebar-open");
+  layout.classList.toggle("is-sidebar-open", next);
+  syncSidebarState();
+}
+
+/* Rendering ------------------------------------------------------- */
+function renderLogin() {
+  appEl.innerHTML = renderAuthLayout({
+    content: renderLoginPage({ error: state.loginError, email: state.loginEmail }),
+  });
+  document.title = "Masuk — Academic OS";
+  state.loginError = "";
+  state.loginEmail = "";
+  document.body.classList.remove("has-overlay");
+}
+
+function renderApp() {
+  ensureSeeded();
+  const path = getCurrentPath();
+  const user = getCurrentUser();
+
+  if (path === "login") {
+    if (user) {
+      navigate("dashboard");
+      return;
+    }
+    renderLogin();
+    return;
+  }
+
+  if (!user) {
+    navigate("login");
+    return;
+  }
+
+  const navigation = buildNavigation(user);
+  const definition = PAGES[path];
+  currentContext = {
+    user,
+    navigation,
+    routeId: path,
+    controller: definition?.controller || null,
+  };
+
+  let content;
+  let activeNav = definition?.navId || "";
+  let title = definition?.title || "";
+  let breadcrumb = definition?.breadcrumb || "";
+
+  if (!definition) {
+    content = renderNotFoundPage();
+    title = "Halaman Tidak Ditemukan";
+    breadcrumb = "Workspace / 404";
+  } else if (!hasPermission(user, definition.permission)) {
+    content = renderForbiddenPage({ permission: definition.permission });
+  } else {
+    content = definition.render({ user, navigation, routeId: path });
+  }
+
+  appEl.innerHTML = renderDashboardLayout({
+    content,
+    user,
+    navigation,
+    activeNav,
+    title,
+    breadcrumb,
+  });
+  document.title = `${title} — Academic OS`;
+  document.body.classList.remove("has-overlay");
+  syncSidebarState();
+}
+
+/* Auth & demo actions --------------------------------------------- */
+async function handleLogout() {
+  logout();
+  navigate("login");
+  showToast("Anda telah keluar dari portal.", "info");
+}
+
+async function handleResetDemo() {
+  const confirmed = await confirmDialog({
+    title: "Reset data demo?",
+    message:
+      "Seluruh perubahan pada localStorage akan dihapus dan data awal akan dimuat ulang. Anda akan keluar dari sesi ini.",
+    confirmLabel: "Reset Data",
+  });
+  if (!confirmed) return;
+
+  resetDb();
+  logout();
+  navigate("login");
+  showToast("Data demo berhasil direset ke kondisi awal.", "info");
+}
+
+async function applyAction(action, entity, id, element) {
+  if (action === "logout") {
+    await handleLogout();
+    return;
+  }
+  if (action === "reset-demo") {
+    await handleResetDemo();
+    return;
+  }
+
+  const controller = ENTITY_CONTROLLERS[entity];
+  if (!controller) return;
+
+  if (action === "create" || action === "edit") {
+    openEntityModal(controller, action === "edit" ? id : null);
+    return;
+  }
+
+  const handler = controller.actions?.[action];
+  if (!handler) return;
+
+  if (action === "delete") {
+    const label =
+      element?.getAttribute("data-label") || "data ini";
+    const confirmed = await confirmDialog({
+      title: "Hapus data?",
+      message: `Tindakan ini akan menghapus ${label} secara permanen.`,
+      confirmLabel: "Hapus",
+    });
+    if (!confirmed) return;
+  }
+
+  try {
+    const result = await handler(id, currentContext);
+    renderApp();
+    if (result?.message) showToast(result.message);
+  } catch (error) {
+    showToast(error.message, "danger");
+  }
+}
+
+function togglePassword(button) {
+  const group = button.closest(".input-group");
+  const input = group?.querySelector("input");
+  if (!input) return;
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  button.setAttribute(
+    "aria-label",
+    show ? "Sembunyikan password" : "Tampilkan password"
+  );
+  button.innerHTML = icon(show ? "lock" : "eye", { size: 16 });
+}
+
+async function copyColor(value) {
+  try {
+    await navigator.clipboard.writeText(value);
+    showToast(`Warna ${value} disalin ke clipboard.`);
+  } catch {
+    showToast(`Warna: ${value}`, "info");
+  }
+}
+
+function onTab(target) {
+  const id = target.getAttribute("data-tab");
+  const group = target.closest("[data-tabs]");
+  if (!id || !group) return;
+
+  group.querySelectorAll("[data-tab]").forEach((tab) => {
+    const active = tab.getAttribute("data-tab") === id;
+    tab.classList.toggle("is-active", active);
+    tab.setAttribute("aria-selected", String(active));
+  });
+  group.querySelectorAll("[data-tab-panel]").forEach((panel) => {
+    const active = panel.getAttribute("data-tab-panel") === id;
+    panel.toggleAttribute("hidden", !active);
+  });
+}
+
+function fillDemoLogin(button) {
+  const form = appEl.querySelector('form[data-form="login"]');
+  if (!form) return;
+  const email = form.querySelector('[name="email"]');
+  const password = form.querySelector('[name="password"]');
+  if (email) email.value = button.getAttribute("data-demo-login") || "";
+  if (password) password.value = button.getAttribute("data-demo-password") || "";
+  form.querySelector('[name="password"]')?.focus();
+}
+
+/* Global events --------------------------------------------------- */
+document.addEventListener("click", (event) => {
+  const target = event.target.closest(
+    "[data-action],[data-modal-open],[data-modal-close],[data-drawer-open],[data-drawer-close],[data-sidebar-toggle],[data-sidebar-close],[data-tab],[data-toast],[data-demo-action],[data-nav-soon],[data-password-toggle],[data-copy-color],[data-scroll-to],[data-demo-login],[data-layout]"
+  );
+  if (!target || target.closest("[data-confirm]")) return;
+
+  if (target.hasAttribute("data-action")) {
+    event.preventDefault();
+    applyAction(
+      target.getAttribute("data-action"),
+      target.getAttribute("data-entity"),
+      target.getAttribute("data-id"),
+      target
+    );
+    return;
+  }
+
+  if (target.hasAttribute("data-demo-login")) {
+    event.preventDefault();
+    fillDemoLogin(target);
+    return;
+  }
+
+  if (target.hasAttribute("data-sidebar-toggle")) {
+    toggleSidebar();
+    return;
+  }
+
+  if (target.hasAttribute("data-sidebar-close")) {
+    toggleSidebar(false);
+    return;
+  }
+
+  if (target.hasAttribute("data-modal-open")) {
+    openOverlay(target.getAttribute("data-modal-open"));
+    return;
+  }
+
+  if (target.hasAttribute("data-drawer-open")) {
+    openOverlay(target.getAttribute("data-drawer-open"));
+    return;
+  }
+
+  if (target.hasAttribute("data-modal-close") || target.hasAttribute("data-drawer-close")) {
+    closeAllOverlays();
+    if (target.hasAttribute("data-demo-action")) {
+      showToast(target.getAttribute("data-demo-action"));
+    }
+    return;
+  }
+
+  if (target.hasAttribute("data-tab")) {
+    onTab(target);
+    return;
+  }
+
+  if (target.hasAttribute("data-password-toggle")) {
+    togglePassword(target);
+    return;
+  }
+
+  if (target.hasAttribute("data-copy-color")) {
+    copyColor(target.getAttribute("data-copy-color"));
+    return;
+  }
+
+  if (target.hasAttribute("data-scroll-to")) {
+    const section = document.getElementById(target.getAttribute("data-scroll-to"));
+    if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+
+  if (target.hasAttribute("data-layout")) {
+    const layout = target.getAttribute("data-layout");
+    if (layout === "dashboard") {
+      navigate("dashboard");
+    } else {
+      showToast(
+        `Preview layout ${layout} dapat dilihat pada phase berikutnya.`,
+        "info"
+      );
+    }
+    return;
+  }
+
+  if (target.hasAttribute("data-toast")) {
+    showToast(target.getAttribute("data-toast"), "info");
+    return;
+  }
+
+  if (target.hasAttribute("data-nav-soon")) {
+    showToast(target.getAttribute("data-nav-soon"), "info");
+    return;
+  }
+
+  if (target.hasAttribute("data-demo-action")) {
+    showToast(target.getAttribute("data-demo-action"));
+  }
+});
+
+document.addEventListener("submit", async (event) => {
+  const form = event.target.closest("form[data-form]");
+  if (!form) return;
+  event.preventDefault();
+
+  const controller = FORM_CONTROLLERS[form.dataset.form];
+  if (!controller) return;
+
+  const id = form.querySelector('[name="id"]')?.value?.trim() || null;
+  const submitButton = form.querySelector('[type="submit"]');
+  if (submitButton) submitButton.disabled = true;
+
+  try {
+    const result = await controller.submit(new FormData(form), id, currentContext);
+
+    if (result?.ok === false) {
+      if (controller.form === "login") {
+        state.loginError = result.message;
+        state.loginEmail = result.email || "";
+        renderApp();
+      } else {
+        showFormError(form, result.message);
+      }
+      return;
+    }
+
+    closeAllOverlays();
+    if (result?.redirect) {
+      navigate(result.redirect);
+      showToast(result.message || "Berhasil.");
+    } else {
+      renderApp();
+      showToast(result?.message || "Data berhasil disimpan.");
+    }
+  } catch (error) {
+    if (controller.form === "login") {
+      state.loginError = error.message;
+      renderApp();
+    } else {
+      showFormError(form, error.message);
+    }
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
+});
+
+document.addEventListener("input", (event) => {
+  const input = event.target.closest("[data-table-filter]");
+  if (!input) return;
+  const value = input.value.trim().toLowerCase();
+  document.querySelectorAll("[data-row]").forEach((row) => {
+    row.hidden = value ? !row.textContent.toLowerCase().includes(value) : false;
+  });
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  document
+    .querySelectorAll(".overlay.is-open:not([data-confirm])")
+    .forEach((overlay) => {
+      overlay.classList.remove("is-open");
+      overlay.setAttribute("hidden", "");
+    });
+  document.body.classList.remove("has-overlay");
+  toggleSidebar(false);
+});
+
+onRouteChange(renderApp);
+renderApp();
