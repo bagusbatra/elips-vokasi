@@ -28,6 +28,7 @@ import { renderProgramsPage } from "../../views/pages/akademik/programs/programs
 import { renderAcademicYearsPage } from "../../views/pages/akademik/academic-year/academic-year-page.js";
 import { renderLeadsPage } from "../../views/pages/marketing/leads/leads-page.js";
 import { renderFollowUpsPage } from "../../views/pages/marketing/follow-ups/follow-ups-page.js";
+import { renderPipelinePage } from "../../views/pages/marketing/pipeline/pipeline-page.js";
 import { renderUiKitPage } from "../../views/pages/ui-kit/ui-kit-page.js";
 import { renderForbiddenPage } from "../../views/pages/errors/403/forbidden-page.js";
 import { renderNotFoundPage } from "../../views/pages/errors/404/not-found-page.js";
@@ -40,6 +41,7 @@ import { programController } from "../../controllers/akademik/program-controller
 import { academicYearController } from "../../controllers/akademik/academic-year-controller.js";
 import { leadController } from "../../controllers/marketing/lead-controller.js";
 import { followUpController } from "../../controllers/marketing/follow-up-controller.js";
+import { pipelineController } from "../../controllers/marketing/pipeline-controller.js";
 import { getLead } from "../../services/marketing/lead-service.js";
 
 const appEl = document.getElementById("app");
@@ -115,6 +117,14 @@ const PAGES = {
     breadcrumb: "Marketing / Follow-up",
     render: renderFollowUpsPage,
     controller: followUpController,
+  },
+  pipeline: {
+    permission: "pipeline.view",
+    navId: "pipeline",
+    title: "Sales Pipeline",
+    breadcrumb: "Marketing / Pipeline",
+    render: renderPipelinePage,
+    controller: pipelineController,
   },
   "ui-kit": {
     permission: "settings.view",
@@ -686,6 +696,24 @@ document.addEventListener("change", (event) => {
     event.target.closest("[data-table-channel-filter]")
   ) {
     applyTableFilters();
+  }
+});
+
+document.addEventListener("change", async (event) => {
+  const select = event.target.closest("[data-pipeline-move]");
+  if (!select) return;
+
+  try {
+    const result = await pipelineController.actions.move(
+      select.getAttribute("data-id"),
+      currentContext,
+      select
+    );
+    renderApp();
+    if (result?.message) showToast(result.message);
+  } catch (error) {
+    showToast(error.message, "danger");
+    renderApp();
   }
 });
 

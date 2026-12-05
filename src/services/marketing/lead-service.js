@@ -148,6 +148,36 @@ export function updateLead(id, payload) {
   return updated;
 }
 
+export function moveLeadStatus(id, status, actorId) {
+  if (!STATUS_VALUES.includes(status)) {
+    throw new Error("Status pipeline tidak valid.");
+  }
+
+  const db = getDb();
+  const lead = db.leads.find((item) => item.id === id);
+  if (!lead) throw new Error("Lead tidak ditemukan.");
+  if (lead.status === status) return lead;
+
+  updateDb((database) => {
+    const target = database.leads.find((item) => item.id === id);
+    target.status = status;
+    target.updatedAt = nowIso();
+  });
+
+  const statusLabel =
+    LEAD_STATUSES.find((item) => item.value === status)?.label || status;
+
+  logActivity({
+    userId: actorId,
+    action: "update",
+    entity: "lead",
+    entityId: id,
+    message: `Memindahkan lead ${lead.name} ke tahap ${statusLabel}.`,
+  });
+
+  return getLead(id);
+}
+
 export function deleteLead(id, actorId) {
   const db = getDb();
   const lead = db.leads.find((item) => item.id === id);
