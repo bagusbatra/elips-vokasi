@@ -2,7 +2,7 @@ import { storage } from "../storage/local-storage.js";
 import { createSeedData } from "./seed.js";
 
 const DB_KEY = "db";
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 
 let cache = null;
 

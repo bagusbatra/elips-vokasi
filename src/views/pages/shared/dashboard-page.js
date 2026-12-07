@@ -81,6 +81,28 @@ function buildStats(user, data) {
     );
   }
 
+  if (hasPermission(user, "registrations.view")) {
+    stats.push(
+      statCard({
+        label: "Pendaftaran",
+        value: data.counts.registrations,
+        iconName: "file-text",
+        helper: `${data.counts.pendingRegistrations} menunggu · ${data.counts.enrolledRegistrations} jadi siswa`,
+      })
+    );
+  }
+
+  if (hasPermission(user, "students.view")) {
+    stats.push(
+      statCard({
+        label: "Siswa Aktif",
+        value: data.counts.activeStudents,
+        iconName: "graduation",
+        helper: `${data.counts.students} total siswa`,
+      })
+    );
+  }
+
   if (stats.length < 4 && data.currentYear) {
     stats.push(
       statCard({
@@ -226,8 +248,8 @@ export function renderDashboardPage({ user, navigation }) {
     <section class="welcome-panel">
       <div class="welcome-panel__body">
         <span class="badge badge--light">Phase 2 aktif</span>
-        <h2>Pipeline marketing mulai berjalan.</h2>
-        <p>Fondasi autentikasi, RBAC, multi-cabang, dan master data tetap berjalan. Lead Management kini tersedia untuk mencatat calon siswa, memantau status pipeline, dan menjadwalkan follow-up sebelum masuk proses pendaftaran.</p>
+        <h2>Dari lead sampai siswa aktif.</h2>
+        <p>Lead, pipeline, dan follow-up kini terhubung ke proses pendaftaran. Verifikasi berkas, terima pendaftar, lalu konversi menjadi siswa aktif dengan nomor induk otomatis.</p>
       </div>
       <div class="welcome-panel__side">
         <div><span>Cabang</span><strong>${escapeHtml(

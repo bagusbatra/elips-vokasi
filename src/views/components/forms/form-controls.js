@@ -103,12 +103,21 @@ export function formModal({
   description = "",
   fields,
   submitLabel = "Simpan",
+  hiddenValues = {},
 }) {
   return `<div class="overlay" id="${id}" hidden>
     <button class="overlay__backdrop" type="button" data-modal-close aria-label="Tutup dialog"></button>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="${id}-title">
       <form data-form="${form}" novalidate>
         <input type="hidden" name="id" value="" />
+        ${Object.entries(hiddenValues)
+          .map(
+            ([name, value]) =>
+              `<input type="hidden" name="${escapeHtml(name)}" value="${escapeHtml(
+                String(value)
+              )}" />`
+          )
+          .join("")}
         <div class="modal__header">
           <div>
             <h2 class="modal__title" id="${id}-title" data-modal-title>${escapeHtml(title)}</h2>

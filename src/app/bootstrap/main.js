@@ -29,6 +29,7 @@ import { renderAcademicYearsPage } from "../../views/pages/akademik/academic-yea
 import { renderLeadsPage } from "../../views/pages/marketing/leads/leads-page.js";
 import { renderFollowUpsPage } from "../../views/pages/marketing/follow-ups/follow-ups-page.js";
 import { renderPipelinePage } from "../../views/pages/marketing/pipeline/pipeline-page.js";
+import { renderRegistrationsPage } from "../../views/pages/marketing/registrations/registrations-page.js";
 import { renderUiKitPage } from "../../views/pages/ui-kit/ui-kit-page.js";
 import { renderForbiddenPage } from "../../views/pages/errors/403/forbidden-page.js";
 import { renderNotFoundPage } from "../../views/pages/errors/404/not-found-page.js";
@@ -42,7 +43,9 @@ import { academicYearController } from "../../controllers/akademik/academic-year
 import { leadController } from "../../controllers/marketing/lead-controller.js";
 import { followUpController } from "../../controllers/marketing/follow-up-controller.js";
 import { pipelineController } from "../../controllers/marketing/pipeline-controller.js";
+import { registrationController } from "../../controllers/marketing/registration-controller.js";
 import { getLead } from "../../services/marketing/lead-service.js";
+import { listAcademicYears } from "../../services/academic/academic-year-service.js";
 
 const appEl = document.getElementById("app");
 const toastRoot = document.getElementById("toast-root");
@@ -126,6 +129,14 @@ const PAGES = {
     render: renderPipelinePage,
     controller: pipelineController,
   },
+  registrations: {
+    permission: "registrations.view",
+    navId: "registrations",
+    title: "Pendaftaran & Admission",
+    breadcrumb: "Marketing / Pendaftaran",
+    render: renderRegistrationsPage,
+    controller: registrationController,
+  },
   "ui-kit": {
     permission: "settings.view",
     navId: "ui-kit",
@@ -143,6 +154,8 @@ const FORM_CONTROLLERS = {
   "academic-year": academicYearController,
   lead: leadController,
   "follow-up": followUpController,
+  registration: registrationController,
+  "registration-reject": registrationController,
   "role-permissions": roleController,
 };
 
@@ -153,6 +166,7 @@ const ENTITY_CONTROLLERS = {
   "academic-year": academicYearController,
   lead: leadController,
   "follow-up": followUpController,
+  registration: registrationController,
   role: roleController,
 };
 
@@ -316,6 +330,74 @@ function openFollowUpForLead(leadId) {
   if (titleEl) titleEl.textContent = `Catat Follow-up — ${lead.name}`;
 }
 
+function openRegistrationForm(lead = null) {
+  const controller = ENTITY_CONTROLLERS.registration;
+  if (!controller) return;
+
+  openEntityModal(controller, null);
+
+  const form = appEl.querySelector('form[data-form="registration"]');
+  if (!form) return;
+
+  const setValue = (name, value) => {
+    const input = form.querySelector(`[name="${name}"]`);
+    if (input && value) input.value = value;
+  };
+
+  const currentYear = listAcademicYears().find((year) => year.isCurrent);
+  if (currentYear) setValue("academicYearId", currentYear.id);
+  setValue("submittedAt", new Date().toISOString().slice(0, 10));
+
+  if (lead) {
+    setValue("leadId", lead.id);
+    setValue("name", lead.name);
+    setValue("phone", lead.phone);
+    setValue("email", lead.email);
+    setValue("branchId", lead.branchId);
+    setValue("programId", lead.programId);
+
+    const titleEl = form
+      .closest(".overlay")
+      ?.querySelector("[data-modal-title]");
+    if (titleEl) titleEl.textContent = `Pendaftaran Baru — ${lead.name}`;
+  } else {
+    const titleEl = form
+      .closest(".overlay")
+      ?.querySelector("[data-modal-title]");
+    if (titleEl) titleEl.textContent = "Pendaftaran Baru";
+  }
+}
+
+function openRegistrationForLead(leadId) {
+  const lead = getLead(leadId);
+  if (!lead) {
+    showToast("Lead tidak ditemukan.", "danger");
+    return;
+  }
+  openRegistrationForm(lead);
+}
+
+function openRejectForRegistration(id) {
+  const controller = ENTITY_CONTROLLERS.registration;
+  const registration = controller?.getEntity(id);
+  const overlay = document.getElementById("registration-reject-modal");
+  if (!registration || !overlay) return;
+
+  const form = overlay.querySelector('form[data-form="registration-reject"]');
+  if (!form) return;
+
+  resetForm(form);
+  const idInput = form.querySelector('[name="id"]');
+  if (idInput) idInput.value = id;
+
+  const titleEl = overlay.querySelector("[data-modal-title]");
+  if (titleEl) {
+    titleEl.textContent = `Tolak Pendaftaran — ${registration.name}`;
+  }
+
+  openOverlay(overlay);
+}
+
 /* Sidebar --------------------------------------------------------- */
 function syncSidebarState() {
   const layout = document.querySelector(".dashboard-layout");
@@ -441,8 +523,23 @@ async function applyAction(action, entity, id, element) {
     return;
   }
 
+  if (action === "register" && entity === "lead") {
+    openRegistrationForLead(id);
+    return;
+  }
+
   const controller = ENTITY_CONTROLLERS[entity];
   if (!controller) return;
+
+  if (entity === "registration" && action === "create") {
+    openRegistrationForm();
+    return;
+  }
+
+  if (entity === "registration" && action === "reject") {
+    openRejectForRegistration(id);
+    return;
+  }
 
   if (action === "create" || action === "edit") {
     openEntityModal(controller, action === "edit" ? id : null);
@@ -451,6 +548,12 @@ async function applyAction(action, entity, id, element) {
 
   const handler = controller.actions?.[action];
   if (!handler) return;
+
+  const confirmation = controller.confirmations?.[action];
+  if (confirmation) {
+    const confirmed = await confirmDialog(confirmation);
+    if (!confirmed) return;
+  }
 
   if (action === "delete") {
     const label =

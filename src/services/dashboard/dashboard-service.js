@@ -30,6 +30,17 @@ export function getDashboardData(user) {
       followUps: (db.followUps || []).length,
       scheduledFollowUps: scheduledFollowUps.length,
       overdueFollowUps: overdueFollowUps.length,
+      registrations: (db.registrations || []).length,
+      pendingRegistrations: (db.registrations || []).filter(
+        (registration) => registration.status === "submitted"
+      ).length,
+      enrolledRegistrations: (db.registrations || []).filter(
+        (registration) => registration.status === "enrolled"
+      ).length,
+      students: (db.students || []).length,
+      activeStudents: (db.students || []).filter(
+        (student) => student.status === "active"
+      ).length,
     },
     currentYear,
     recentActivity: hasPermission(user, "activity.view")

@@ -52,7 +52,7 @@ export const NAV_SECTIONS = [
       { id: "pipeline", label: "Pipeline", icon: "chart", route: "pipeline", permission: "pipeline.view" },
       { id: "followups", label: "Follow-up", icon: "message", route: "followups", permission: "followups.view" },
       { id: "campaigns", label: "Kampanye", icon: "sparkles", permission: "campaigns.view", soon: true },
-      { id: "registrations", label: "Pendaftaran", icon: "file-text", permission: "registrations.view", soon: true },
+      { id: "registrations", label: "Pendaftaran", icon: "file-text", route: "registrations", permission: "registrations.view" },
       { id: "referrals", label: "Referral", icon: "percent", permission: "referrals.view", soon: true },
       { id: "marketing-reports", label: "Laporan Marketing", icon: "chart", permission: "marketing-reports.view", soon: true },
     ],

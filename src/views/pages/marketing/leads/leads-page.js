@@ -19,7 +19,10 @@ import {
 } from "../../../../services/marketing/lead-service.js";
 import { listBranches } from "../../../../services/organization/branch-service.js";
 import { listPrograms } from "../../../../services/academic/program-service.js";
+import { listAcademicYears } from "../../../../services/academic/academic-year-service.js";
+import { listRegistrations } from "../../../../services/marketing/registration-service.js";
 import { followUpModal } from "../follow-ups/follow-up-form.js";
+import { registrationModal } from "../registrations/registration-form.js";
 
 const STATUS_META = Object.fromEntries(
   LEAD_STATUSES.map((status) => [status.value, status])
@@ -28,8 +31,13 @@ const SOURCE_LABEL = Object.fromEntries(
   LEAD_SOURCES.map((source) => [source.value, source.label])
 );
 
-function row(lead, canManage) {
+function row(lead, canManage, canRegister, registeredLeadIds) {
   const status = STATUS_META[lead.status] || STATUS_META.new;
+  const showRegister =
+    canRegister &&
+    lead.status !== "enrolled" &&
+    !registeredLeadIds.has(lead.id);
+
   return `<tr data-row data-status="${escapeHtml(lead.status)}">
     <td>
       <div class="table-user">
@@ -58,6 +66,16 @@ function row(lead, canManage) {
     </td>
     <td>
       <div class="table-actions">
+        ${
+          showRegister
+            ? iconButton({
+                iconName: "file-text",
+                label: `Daftarkan ${lead.name}`,
+                size: "sm",
+                attrs: `data-action="register" data-entity="lead" data-id="${lead.id}"`,
+              })
+            : ""
+        }
         ${
           canManage
             ? iconButton({
@@ -98,7 +116,17 @@ export function renderLeadsPage({ user }) {
   const leads = listLeads();
   const branches = listBranches();
   const programs = listPrograms();
+  const academicYears = listAcademicYears();
+  const currentYear = academicYears.find((year) => year.isCurrent);
   const canManage = hasPermission(user, "leads.manage");
+  const canRegister =
+    canManage && hasPermission(user, "registrations.manage");
+  const registeredLeadIds = new Set(
+    listRegistrations()
+      .filter((registration) => registration.status !== "rejected")
+      .map((registration) => registration.leadId)
+      .filter(Boolean)
+  );
 
   const newCount = leads.filter((lead) => lead.status === "new").length;
   const followUpCount = leads.filter((lead) =>
@@ -267,7 +295,11 @@ export function renderLeadsPage({ user }) {
               <th scope="col">Follow-up</th>
               <th scope="col">Aksi</th>
             </tr></thead>
-            <tbody>${leads.map((lead) => row(lead, canManage)).join("")}</tbody>
+            <tbody>${leads
+              .map((lead) =>
+                row(lead, canManage, canRegister, registeredLeadIds)
+              )
+              .join("")}</tbody>
           </table></div>`
           : emptyState({
               iconName: "users",
@@ -287,5 +319,16 @@ export function renderLeadsPage({ user }) {
     fields,
     submitLabel: "Simpan Lead",
   })}
-  ${followUpModal({ leads })}`;
+  ${followUpModal({ leads })}
+  ${
+    canRegister
+      ? registrationModal({
+          leads,
+          branches,
+          programs,
+          academicYears,
+          currentYearId: currentYear?.id || "",
+        })
+      : ""
+  }`;
 }
