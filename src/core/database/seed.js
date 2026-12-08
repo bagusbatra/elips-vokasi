@@ -703,6 +703,43 @@ const STUDENTS = [
   },
 ];
 
+const BILLINGS = [
+  {
+    id: "bill-eka-1",
+    code: "INV-2026-0001",
+    studentId: "student-eka",
+    registrationId: "reg-eka",
+    branchId: "branch-jkt",
+    programId: "program-se",
+    academicYearId: "ay-2025",
+    description: "Biaya pendaftaran Software Engineering",
+    amount: 2500000,
+    paidAmount: 2500000,
+    dueDate: "2026-01-05",
+    status: "paid",
+    notes: "Lunas saat konfirmasi pendaftaran.",
+    createdAt: "2026-01-03T09:30:00.000Z",
+    updatedAt: "2026-01-03T10:00:00.000Z",
+  },
+  {
+    id: "bill-eka-2",
+    code: "INV-2026-0002",
+    studentId: "student-eka",
+    registrationId: "reg-eka",
+    branchId: "branch-jkt",
+    programId: "program-se",
+    academicYearId: "ay-2025",
+    description: "Biaya pendidikan cicilan 1",
+    amount: 5000000,
+    paidAmount: 0,
+    dueDate: "2026-01-20",
+    status: "unpaid",
+    notes: "Jatuh tempo cicilan pertama.",
+    createdAt: "2026-01-03T09:35:00.000Z",
+    updatedAt: "2026-01-03T09:35:00.000Z",
+  },
+];
+
 export function createSeedData() {
   const permissions = ALL_PERMISSIONS.map((permission) => ({
     id: permission.key,
@@ -728,7 +765,7 @@ export function createSeedData() {
 
   return {
     meta: {
-      version: 4,
+      version: 5,
       seededAt: now.toISOString(),
       updatedAt: now.toISOString(),
     },
@@ -742,6 +779,7 @@ export function createSeedData() {
     followUps: FOLLOW_UPS,
     registrations: REGISTRATIONS,
     students: STUDENTS,
+    billings: BILLINGS,
     activityLogs: [
       {
         id: "log-seed",

@@ -60,7 +60,7 @@ export const NAV_SECTIONS = [
   {
     label: "Keuangan",
     items: [
-      { id: "billing", label: "Tagihan", icon: "receipt", permission: "billing.view", soon: true },
+      { id: "billing", label: "Tagihan", icon: "receipt", route: "billing", permission: "billing.view" },
       { id: "payments", label: "Pembayaran", icon: "wallet", permission: "payments.view", soon: true },
       { id: "verification", label: "Verifikasi", icon: "shield", permission: "payments.verify", soon: true },
       { id: "installments", label: "Cicilan", icon: "credit-card", permission: "installments.view", soon: true },

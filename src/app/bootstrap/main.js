@@ -30,6 +30,7 @@ import { renderLeadsPage } from "../../views/pages/marketing/leads/leads-page.js
 import { renderFollowUpsPage } from "../../views/pages/marketing/follow-ups/follow-ups-page.js";
 import { renderPipelinePage } from "../../views/pages/marketing/pipeline/pipeline-page.js";
 import { renderRegistrationsPage } from "../../views/pages/marketing/registrations/registrations-page.js";
+import { renderBillingPage } from "../../views/pages/keuangan/billing/billing-page.js";
 import { renderUiKitPage } from "../../views/pages/ui-kit/ui-kit-page.js";
 import { renderForbiddenPage } from "../../views/pages/errors/403/forbidden-page.js";
 import { renderNotFoundPage } from "../../views/pages/errors/404/not-found-page.js";
@@ -44,6 +45,7 @@ import { leadController } from "../../controllers/marketing/lead-controller.js";
 import { followUpController } from "../../controllers/marketing/follow-up-controller.js";
 import { pipelineController } from "../../controllers/marketing/pipeline-controller.js";
 import { registrationController } from "../../controllers/marketing/registration-controller.js";
+import { billingController } from "../../controllers/keuangan/billing-controller.js";
 import { getLead } from "../../services/marketing/lead-service.js";
 import { listAcademicYears } from "../../services/academic/academic-year-service.js";
 
@@ -137,6 +139,14 @@ const PAGES = {
     render: renderRegistrationsPage,
     controller: registrationController,
   },
+  billing: {
+    permission: "billing.view",
+    navId: "billing",
+    title: "Tagihan Siswa",
+    breadcrumb: "Keuangan / Tagihan",
+    render: renderBillingPage,
+    controller: billingController,
+  },
   "ui-kit": {
     permission: "settings.view",
     navId: "ui-kit",
@@ -156,6 +166,8 @@ const FORM_CONTROLLERS = {
   "follow-up": followUpController,
   registration: registrationController,
   "registration-reject": registrationController,
+  billing: billingController,
+  "billing-payment": billingController,
   "role-permissions": roleController,
 };
 
@@ -167,6 +179,7 @@ const ENTITY_CONTROLLERS = {
   lead: leadController,
   "follow-up": followUpController,
   registration: registrationController,
+  billing: billingController,
   role: roleController,
 };
 
@@ -298,7 +311,10 @@ function openEntityModal(controller, id) {
   } else {
     resetForm(form);
     if (idInput) idInput.value = "";
-    if (titleEl) titleEl.textContent = `Tambah ${controller.singular}`;
+    if (titleEl) {
+      titleEl.textContent =
+        controller.createTitle || `Tambah ${controller.singular}`;
+    }
   }
 
   openOverlay(overlay);
@@ -394,6 +410,31 @@ function openRejectForRegistration(id) {
   if (titleEl) {
     titleEl.textContent = `Tolak Pendaftaran — ${registration.name}`;
   }
+
+  openOverlay(overlay);
+}
+
+function openPaymentForBilling(id) {
+  const controller = ENTITY_CONTROLLERS.billing;
+  const billing = controller?.getEntity(id);
+  const overlay = document.getElementById("billing-payment-modal");
+  if (!billing || !overlay) return;
+
+  const form = overlay.querySelector('form[data-form="billing-payment"]');
+  if (!form) return;
+
+  resetForm(form);
+  const idInput = form.querySelector('[name="id"]');
+  if (idInput) idInput.value = id;
+
+  const amountInput = form.querySelector('[name="paymentAmount"]');
+  if (amountInput) {
+    amountInput.value = String(Math.max(billing.balance || 0, 0));
+    amountInput.max = String(Math.max(billing.balance || 0, 0));
+  }
+
+  const titleEl = overlay.querySelector("[data-modal-title]");
+  if (titleEl) titleEl.textContent = `Catat Pembayaran — ${billing.code}`;
 
   openOverlay(overlay);
 }
@@ -538,6 +579,11 @@ async function applyAction(action, entity, id, element) {
 
   if (entity === "registration" && action === "reject") {
     openRejectForRegistration(id);
+    return;
+  }
+
+  if (entity === "billing" && action === "record-payment") {
+    openPaymentForBilling(id);
     return;
   }
 

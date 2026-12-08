@@ -41,6 +41,20 @@ export function getDashboardData(user) {
       activeStudents: (db.students || []).filter(
         (student) => student.status === "active"
       ).length,
+      billings: (db.billings || []).filter((billing) => billing.status !== "void").length,
+      unpaidBillings: (db.billings || []).filter((billing) =>
+        ["unpaid", "partial"].includes(billing.status)
+      ).length,
+      outstandingAmount: (db.billings || [])
+        .filter((billing) => ["unpaid", "partial"].includes(billing.status))
+        .reduce(
+          (sum, billing) =>
+            sum + Math.max(Number(billing.amount) - Number(billing.paidAmount), 0),
+          0
+        ),
+      paidAmount: (db.billings || [])
+        .filter((billing) => billing.status !== "void")
+        .reduce((sum, billing) => sum + (Number(billing.paidAmount) || 0), 0),
     },
     currentYear,
     recentActivity: hasPermission(user, "activity.view")

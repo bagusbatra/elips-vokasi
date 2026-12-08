@@ -8,6 +8,7 @@ import {
 } from "../../components/common/ui.js";
 import { hasPermission } from "../../../core/rbac/rbac.js";
 import { formatDate, timeAgo } from "../../../utils/formatters/date.js";
+import { formatCurrency } from "../../../utils/formatters/currency.js";
 import { getDashboardData } from "../../../services/dashboard/dashboard-service.js";
 
 function buildStats(user, data) {
@@ -99,6 +100,17 @@ function buildStats(user, data) {
         value: data.counts.activeStudents,
         iconName: "graduation",
         helper: `${data.counts.students} total siswa`,
+      })
+    );
+  }
+
+  if (hasPermission(user, "billing.view")) {
+    stats.push(
+      statCard({
+        label: "Tagihan Aktif",
+        value: data.counts.billings,
+        iconName: "receipt",
+        helper: `${data.counts.unpaidBillings} belum lunas · ${formatCurrency(data.counts.outstandingAmount)} sisa`,
       })
     );
   }
