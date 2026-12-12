@@ -38,7 +38,7 @@ export const NAV_SECTIONS = [
       { id: "cohorts", label: "Angkatan", icon: "graduation", permission: "cohorts.view", soon: true },
       { id: "classes", label: "Kelas", icon: "grid", permission: "classes.view", soon: true },
       { id: "schedules", label: "Jadwal", icon: "clock", permission: "schedules.view", soon: true },
-      { id: "students", label: "Data Siswa", icon: "users", permission: "students.view", soon: true },
+      { id: "students", label: "Data Siswa", icon: "users", route: "students", permission: "students.view" },
       { id: "attendance", label: "Presensi", icon: "calendar", permission: "attendance.view", soon: true },
       { id: "assessments", label: "Penilaian", icon: "file-text", permission: "assessments.view", soon: true },
       { id: "graduation", label: "Kelulusan", icon: "graduation", permission: "graduation.view", soon: true },

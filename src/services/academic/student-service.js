@@ -1,4 +1,7 @@
-import { getDb } from "../../core/database/database.js";
+import { getDb, updateDb } from "../../core/database/database.js";
+import { normalizeEmail, nowIso } from "../../utils/helpers.js";
+import { isEmail } from "../../utils/validators/validators.js";
+import { logActivity } from "../notification/activity-service.js";
 
 export const STUDENT_STATUSES = [
   { value: "active", label: "Aktif", variant: "success" },
@@ -48,4 +51,43 @@ export function nextStudentCode(db, year = new Date().getFullYear()) {
   }, 0);
 
   return `${prefix}${String(highest + 1).padStart(4, "0")}`;
+}
+
+function normalize(payload) {
+  return {
+    name: String(payload.name || "").trim(),
+    phone: String(payload.phone || "").trim(),
+    email: normalizeEmail(payload.email),
+    status: payload.status === "inactive" ? "inactive" : "active",
+  };
+}
+
+export function updateStudent(id, payload) {
+  const data = normalize(payload);
+  if (data.name.length < 2) throw new Error("Nama siswa minimal 2 karakter.");
+  if (data.phone.replace(/\D/g, "").length < 8) {
+    throw new Error("Nomor telepon/WhatsApp minimal 8 digit.");
+  }
+  if (data.email && !isEmail(data.email)) {
+    throw new Error("Format email tidak valid.");
+  }
+
+  const db = getDb();
+  const student = (db.students || []).find((item) => item.id === id);
+  if (!student) throw new Error("Siswa tidak ditemukan.");
+
+  updateDb((database) => {
+    const target = (database.students || []).find((item) => item.id === id);
+    Object.assign(target, data, { updatedAt: nowIso() });
+  });
+
+  logActivity({
+    userId: payload.actorId,
+    action: "update",
+    entity: "student",
+    entityId: id,
+    message: `Memperbarui data siswa ${data.name}.`,
+  });
+
+  return getStudent(id);
 }
