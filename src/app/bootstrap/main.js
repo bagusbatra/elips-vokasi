@@ -27,6 +27,7 @@ import { renderActivityPage } from "../../views/pages/super-admin/audit-logs/aud
 import { renderProgramsPage } from "../../views/pages/akademik/programs/programs-page.js";
 import { renderAcademicYearsPage } from "../../views/pages/akademik/academic-year/academic-year-page.js";
 import { renderStudentsPage } from "../../views/pages/akademik/students/students-page.js";
+import { renderCohortsPage } from "../../views/pages/akademik/cohorts/cohorts-page.js";
 import { renderLeadsPage } from "../../views/pages/marketing/leads/leads-page.js";
 import { renderFollowUpsPage } from "../../views/pages/marketing/follow-ups/follow-ups-page.js";
 import { renderPipelinePage } from "../../views/pages/marketing/pipeline/pipeline-page.js";
@@ -43,6 +44,7 @@ import { branchController } from "../../controllers/super-admin/branch-controlle
 import { programController } from "../../controllers/akademik/program-controller.js";
 import { academicYearController } from "../../controllers/akademik/academic-year-controller.js";
 import { studentController } from "../../controllers/akademik/student-controller.js";
+import { cohortController } from "../../controllers/akademik/cohort-controller.js";
 import { leadController } from "../../controllers/marketing/lead-controller.js";
 import { followUpController } from "../../controllers/marketing/follow-up-controller.js";
 import { pipelineController } from "../../controllers/marketing/pipeline-controller.js";
@@ -117,6 +119,14 @@ const PAGES = {
     render: renderStudentsPage,
     controller: studentController,
   },
+  cohorts: {
+    permission: "cohorts.view",
+    navId: "cohorts",
+    title: "Angkatan",
+    breadcrumb: "Akademik / Angkatan",
+    render: renderCohortsPage,
+    controller: cohortController,
+  },
   leads: {
     permission: "leads.view",
     navId: "leads",
@@ -173,6 +183,7 @@ const FORM_CONTROLLERS = {
   program: programController,
   "academic-year": academicYearController,
   student: studentController,
+  cohort: cohortController,
   lead: leadController,
   "follow-up": followUpController,
   registration: registrationController,
@@ -188,6 +199,7 @@ const ENTITY_CONTROLLERS = {
   program: programController,
   "academic-year": academicYearController,
   student: studentController,
+  cohort: cohortController,
   lead: leadController,
   "follow-up": followUpController,
   registration: registrationController,

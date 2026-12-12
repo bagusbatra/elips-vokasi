@@ -740,6 +740,54 @@ const BILLINGS = [
   },
 ];
 
+const COHORTS = [
+  {
+    id: "cohort-se-25",
+    code: "SE-25A",
+    name: "Software Engineering Angkatan 2025 A",
+    programId: "program-se",
+    academicYearId: "ay-2025",
+    branchId: "branch-jkt",
+    capacity: 30,
+    startDate: "2025-08-11",
+    endDate: "2026-06-30",
+    status: "ongoing",
+    notes: "Angkatan utama program Software Engineering periode 2025/2026.",
+    createdAt: "2025-07-01T02:00:00.000Z",
+    updatedAt: "2025-08-11T02:00:00.000Z",
+  },
+  {
+    id: "cohort-dda-25",
+    code: "DDA-25A",
+    name: "Digital Design Angkatan 2025 A",
+    programId: "program-dda",
+    academicYearId: "ay-2025",
+    branchId: "branch-bdg",
+    capacity: 25,
+    startDate: "2025-08-18",
+    endDate: "2026-02-28",
+    status: "ongoing",
+    notes: "Batch desain digital Bandung.",
+    createdAt: "2025-07-01T02:10:00.000Z",
+    updatedAt: "2025-08-18T02:10:00.000Z",
+  },
+  {
+    id: "cohort-cn-26",
+    code: "CN-26A",
+    name: "Cloud & Network Angkatan 2026 A",
+    programId: "program-cn",
+    academicYearId: "ay-2026",
+    branchId: "branch-bdg",
+    capacity: 20,
+    startDate: "2026-07-20",
+    endDate: "2026-11-30",
+    status: "planned",
+    notes: "Persiapan angkatan baru periode 2026/2027.",
+    createdAt: "2026-01-04T03:00:00.000Z",
+    updatedAt: "2026-01-04T03:00:00.000Z",
+  },
+];
+
 export function createSeedData() {
   const permissions = ALL_PERMISSIONS.map((permission) => ({
     id: permission.key,
@@ -765,7 +813,7 @@ export function createSeedData() {
 
   return {
     meta: {
-      version: 5,
+      version: 6,
       seededAt: now.toISOString(),
       updatedAt: now.toISOString(),
     },
@@ -775,6 +823,7 @@ export function createSeedData() {
     users,
     programs: PROGRAMS,
     academicYears: ACADEMIC_YEARS,
+    cohorts: COHORTS,
     leads: LEADS,
     followUps: FOLLOW_UPS,
     registrations: REGISTRATIONS,

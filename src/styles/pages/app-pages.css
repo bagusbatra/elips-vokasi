@@ -490,6 +490,23 @@
   background-position: right 9px center;
 }
 
+/* Cohorts --------------------------------------------------------- */
+.cohort-occupancy { display: grid; gap: 4px; min-width: 128px; }
+.cohort-occupancy strong { color: var(--text); }
+.cohort-occupancy__track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+}
+.cohort-occupancy__track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary-500);
+}
+.cohort-occupancy small { display: block; color: var(--text-faint); font-size: var(--fs-2xs); }
+
 /* Responsive ------------------------------------------------------ */
 @media (max-width: 1080px) {
   .dashboard-grid { grid-template-columns: 1fr; }
