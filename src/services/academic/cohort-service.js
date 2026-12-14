@@ -24,6 +24,9 @@ function decorate(db, cohort) {
       student.branchId === cohort.branchId &&
       student.status === "active"
   ).length;
+  const classCount = (db.classes || []).filter(
+    (item) => item.cohortId === cohort.id
+  ).length;
 
   return {
     ...cohort,
@@ -33,6 +36,7 @@ function decorate(db, cohort) {
     academicYearName: year?.name || "—",
     branchName: branch?.name || "—",
     studentCount,
+    classCount,
   };
 }
 

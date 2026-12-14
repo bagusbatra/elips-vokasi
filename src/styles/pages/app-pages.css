@@ -507,6 +507,11 @@
 }
 .cohort-occupancy small { display: block; color: var(--text-faint); font-size: var(--fs-2xs); }
 
+/* Classes --------------------------------------------------------- */
+.class-capacity { display: grid; gap: 2px; min-width: 116px; }
+.class-capacity strong { color: var(--text); }
+.class-capacity small { color: var(--text-faint); font-size: var(--fs-2xs); }
+
 /* Responsive ------------------------------------------------------ */
 @media (max-width: 1080px) {
   .dashboard-grid { grid-template-columns: 1fr; }

@@ -31,7 +31,7 @@ function occupancy(cohort) {
   return `<div class="cohort-occupancy">
     <div><strong>${count}</strong> / ${capacity} siswa</div>
     <div class="cohort-occupancy__track"><span style="width:${percent}%"></span></div>
-    <small class="text-faint">${percent}% terisi</small>
+    <small class="text-faint">${percent}% terisi · ${cohort.classCount || 0} kelas</small>
   </div>`;
 }
 
