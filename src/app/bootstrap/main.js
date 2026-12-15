@@ -29,6 +29,7 @@ import { renderAcademicYearsPage } from "../../views/pages/akademik/academic-yea
 import { renderStudentsPage } from "../../views/pages/akademik/students/students-page.js";
 import { renderCohortsPage } from "../../views/pages/akademik/cohorts/cohorts-page.js";
 import { renderClassesPage } from "../../views/pages/akademik/classes/classes-page.js";
+import { renderSchedulesPage } from "../../views/pages/akademik/schedules/schedules-page.js";
 import { renderLeadsPage } from "../../views/pages/marketing/leads/leads-page.js";
 import { renderFollowUpsPage } from "../../views/pages/marketing/follow-ups/follow-ups-page.js";
 import { renderPipelinePage } from "../../views/pages/marketing/pipeline/pipeline-page.js";
@@ -47,6 +48,7 @@ import { academicYearController } from "../../controllers/akademik/academic-year
 import { studentController } from "../../controllers/akademik/student-controller.js";
 import { cohortController } from "../../controllers/akademik/cohort-controller.js";
 import { classController } from "../../controllers/akademik/class-controller.js";
+import { scheduleController } from "../../controllers/akademik/schedule-controller.js";
 import { leadController } from "../../controllers/marketing/lead-controller.js";
 import { followUpController } from "../../controllers/marketing/follow-up-controller.js";
 import { pipelineController } from "../../controllers/marketing/pipeline-controller.js";
@@ -137,6 +139,14 @@ const PAGES = {
     render: renderClassesPage,
     controller: classController,
   },
+  schedules: {
+    permission: "schedules.view",
+    navId: "schedules",
+    title: "Jadwal Pembelajaran",
+    breadcrumb: "Akademik / Jadwal",
+    render: renderSchedulesPage,
+    controller: scheduleController,
+  },
   leads: {
     permission: "leads.view",
     navId: "leads",
@@ -195,6 +205,7 @@ const FORM_CONTROLLERS = {
   student: studentController,
   cohort: cohortController,
   class: classController,
+  schedule: scheduleController,
   lead: leadController,
   "follow-up": followUpController,
   registration: registrationController,
@@ -212,6 +223,7 @@ const ENTITY_CONTROLLERS = {
   student: studentController,
   cohort: cohortController,
   class: classController,
+  schedule: scheduleController,
   lead: leadController,
   "follow-up": followUpController,
   registration: registrationController,
@@ -856,9 +868,11 @@ function applyTableFilters() {
   const search = document.querySelector("[data-table-filter]");
   const status = document.querySelector("[data-table-status-filter]");
   const channel = document.querySelector("[data-table-channel-filter]");
+  const day = document.querySelector("[data-table-day-filter]");
   const query = search?.value.trim().toLowerCase() || "";
   const statusValue = status?.value || "";
   const channelValue = channel?.value || "";
+  const dayValue = day?.value || "";
 
   document.querySelectorAll("[data-row]").forEach((row) => {
     const matchesQuery =
@@ -867,7 +881,14 @@ function applyTableFilters() {
       !statusValue || row.getAttribute("data-status") === statusValue;
     const matchesChannel =
       !channelValue || row.getAttribute("data-channel") === channelValue;
-    row.hidden = !(matchesQuery && matchesStatus && matchesChannel);
+    const matchesDay =
+      !dayValue || Number(row.getAttribute("data-day")) === Number(dayValue);
+    row.hidden = !(
+      matchesQuery &&
+      matchesStatus &&
+      matchesChannel &&
+      matchesDay
+    );
   });
 }
 
@@ -878,7 +899,8 @@ document.addEventListener("input", (event) => {
 document.addEventListener("change", (event) => {
   if (
     event.target.closest("[data-table-status-filter]") ||
-    event.target.closest("[data-table-channel-filter]")
+    event.target.closest("[data-table-channel-filter]") ||
+    event.target.closest("[data-table-day-filter]")
   ) {
     applyTableFilters();
   }
